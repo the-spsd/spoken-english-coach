@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=word-loop-1" />
+  <link rel="stylesheet" href="styles.css?v=mobile-dock-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -116,15 +116,17 @@
 
           <!-- Recording & Feedback Studio -->
           <div class="studio-card">
-            <div class="visualizer-wrap">
-              <canvas id="micCanvas" width="320" height="48"></canvas>
-              <span id="recordingStatus" class="rec-status">Tap mic and read the phrase aloud</span>
-            </div>
+            <div class="mobile-mic-dock">
+              <div class="visualizer-wrap">
+                <canvas id="micCanvas" width="320" height="48"></canvas>
+                <span id="recordingStatus" class="rec-status">Tap mic and read the phrase aloud</span>
+              </div>
 
-            <div class="mic-controls">
-              <button id="recordBtn" class="mic-btn" aria-label="Start or stop recording">
-                <span class="mic-icon" id="micIcon">🎙️</span>
-              </button>
+              <div class="mic-controls">
+                <button id="recordBtn" class="mic-btn" aria-label="Start or stop recording">
+                  <span class="mic-icon" id="micIcon">🎙️</span>
+                </button>
+              </div>
             </div>
 
             <!-- Playback & Results -->
@@ -385,6 +387,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=word-loop-1"></script>
+  <script src="app.js?v=mobile-dock-1"></script>
 </body>
 </html>
