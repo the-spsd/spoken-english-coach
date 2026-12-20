@@ -867,6 +867,77 @@ html, body {
   opacity: 0.78;
 }
 
+.phrase-word {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  line-height: inherit;
+  padding: 1px 2px;
+  margin: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: underline dotted rgba(129, 140, 248, 0.55);
+  text-underline-offset: 4px;
+}
+
+.phrase-word:hover,
+.phrase-word:focus-visible {
+  background: rgba(129, 140, 248, 0.14);
+  outline: none;
+}
+
+.syl-chip {
+  cursor: pointer;
+}
+
+.word-practice-token {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.word-practice-token.close {
+  border-color: rgba(245, 158, 11, 0.42);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.word-practice-name,
+.word-practice-listen {
+  border: none;
+  background: transparent;
+  color: #fca5a5;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.word-practice-token.close .word-practice-name,
+.word-practice-token.close .word-practice-listen {
+  color: #fcd34d;
+}
+
+.word-practice-name {
+  padding: 4px 7px;
+}
+
+.word-practice-listen {
+  width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.word-practice-listen .icon {
+  width: 14px;
+  height: 14px;
+}
+
 .ai-word-practice {
   border: none;
   border-bottom: 1px dotted #fca5a5;

@@ -586,7 +586,32 @@
     $("lessonCounter").textContent = `${activeLessonIndex + 1} / ${activeLessons.length}`;
     $("coachBadge").textContent = activeCategory.badge || activeCategory.title;
     $("coachFocus").textContent = lesson.focus;
-    $("coachPhrase").textContent = lesson.phrase;
+    const coachPhrase = $("coachPhrase");
+    coachPhrase.innerHTML = "";
+    lesson.phrase.split(/(\s+)/).forEach((part) => {
+      if (/^\s+$/.test(part)) {
+        coachPhrase.appendChild(document.createTextNode(part));
+        return;
+      }
+      const word = part.replace(/[^a-zA-Z0-9'-]/g, "");
+      if (!word) {
+        coachPhrase.appendChild(document.createTextNode(part));
+        return;
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "phrase-word";
+      button.textContent = word;
+      button.title = `Play "${word}"`;
+      button.setAttribute("aria-label", `Play word ${word}`);
+      button.addEventListener("click", () => {
+        openVoicePicker();
+        speakText(word, 0.72);
+      });
+      coachPhrase.appendChild(button);
+      const punctuation = part.slice(word.length);
+      if (punctuation) coachPhrase.appendChild(document.createTextNode(punctuation));
+    });
     $("coachIpa").textContent = lesson.ipa || "";
     $("coachIpa").classList.toggle("hidden", !lesson.ipa);
 
@@ -602,9 +627,16 @@
     const strip = $("syllableStrip");
     strip.innerHTML = "";
     (lesson.syllables || []).forEach((syl) => {
-      const chip = document.createElement("span");
+      const chip = document.createElement("button");
+      chip.type = "button";
       chip.className = "syl-chip";
+      const spoken = syl.replace(/\([^)]*\)/g, "").replace(/[-_]/g, " ").trim();
       chip.textContent = syl;
+      chip.title = `Play ${spoken}`;
+      chip.addEventListener("click", () => {
+        openVoicePicker();
+        speakText(spoken || syl, 0.72);
+      });
       strip.appendChild(chip);
     });
 
@@ -1126,19 +1158,37 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
   function renderWordTokens(container, tokens) {
     container.innerHTML = "";
     tokens.forEach((t) => {
+      if (t.status === "miss" || t.status === "close") {
+        const group = document.createElement("div");
+        group.className = `word-practice-token ${t.status}`;
+
+        const wordButton = document.createElement("button");
+        wordButton.type = "button";
+        wordButton.className = "word-practice-name";
+        wordButton.textContent = t.word;
+        wordButton.title = `Practice "${t.word}"`;
+        wordButton.addEventListener("click", () => openCorrectionPractice(t.word));
+
+        const listenButton = document.createElement("button");
+        listenButton.type = "button";
+        listenButton.className = "word-practice-listen";
+        listenButton.setAttribute("aria-label", `Play word ${t.word}`);
+        listenButton.title = `Play "${t.word}"`;
+        listenButton.innerHTML = '<svg class="icon"><use href="#icon-listen"/></svg>';
+        listenButton.addEventListener("click", (event) => {
+          event.stopPropagation();
+          openVoicePicker();
+          speakText(t.word, 0.72);
+        });
+
+        group.append(wordButton, listenButton);
+        container.appendChild(group);
+        return;
+      }
+
       const span = document.createElement("span");
       span.className = `word-token ${t.status}`;
       span.textContent = t.word;
-      if (t.status === "miss" || t.status === "close") {
-        span.className += " actionable";
-        span.title = `Practice "${t.word}"`;
-        span.setAttribute("role", "button");
-        span.tabIndex = 0;
-        span.addEventListener("click", () => openCorrectionPractice(t.word));
-        span.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") openCorrectionPractice(t.word);
-        });
-      }
       container.appendChild(span);
     });
   }
