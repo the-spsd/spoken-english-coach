@@ -17,7 +17,7 @@
           parsed.dailyCount = 0;
         }
         return {
-          micLang: "en-IN",
+          micLang: "en-US",
           streak: 0,
           lastPracticeDate: null,
           dailyCount: 0,
@@ -30,7 +30,7 @@
       }
     } catch (_) {}
     return {
-      micLang: "en-IN",
+      micLang: "en-US",
       streak: 0,
       lastPracticeDate: null,
       dailyCount: 0,
@@ -80,14 +80,14 @@
   const AI_DEFAULTS = {
     gemini: {
       endpoint: "https://generativelanguage.googleapis.com",
-      model: "gemini-2.5-flash",
-      help: "Direct Google Gemini API. Create a key in Google AI Studio.",
+      model: "gemini-2.5-pro",
+      help: "Multimodal Gemini Pro is recommended for stronger accent and pronunciation analysis.",
       links: [["Get Gemini API key", "https://aistudio.google.com/app/apikey"]]
     },
     openai: {
       endpoint: "https://api.openai.com/v1",
-      model: "gpt-4o-mini",
-      help: "Use OpenAI or another provider with an OpenAI-compatible /chat/completions endpoint.",
+      model: "gpt-4o-audio-preview",
+      help: "Use a multimodal audio model or another OpenAI-compatible /chat/completions endpoint.",
       links: [
         ["Get OpenAI API key", "https://platform.openai.com/api-keys"],
         ["OpenAI API reference", "https://platform.openai.com/docs/api-reference"]
@@ -95,8 +95,8 @@
     },
     github: {
       endpoint: "https://models.inference.ai.azure.com",
-      model: "gpt-4o-mini",
-      help: "Use GitHub Models with a GitHub personal access token that has Models access.",
+      model: "gpt-4o",
+      help: "Use GitHub Models with a capable multimodal model and a personal access token.",
       links: [["GitHub Models", "https://github.com/marketplace/models"], ["Create a personal token", "https://github.com/settings/tokens"]]
     },
     ollama: {
@@ -198,17 +198,6 @@
       if (tab === "progress") renderProgress();
       if (tab === "custom") renderCustomList();
     });
-  });
-
-  // --- Mic Mode Toggle (Indian Accent Friendly vs Strict US) ---
-  function updateMicModeUI() {
-    $("micModeLabel").textContent = state.micLang === "en-IN" ? "🇮🇳→🇺🇸 Guide" : "🇺🇸 Strict US";
-  }
-
-  $("micModeBtn").addEventListener("click", () => {
-    state.micLang = state.micLang === "en-IN" ? "en-US" : "en-IN";
-    saveState();
-    updateMicModeUI();
   });
 
   // --- Speech Synthesis (Always American English en-US) ---
@@ -527,7 +516,7 @@
     if (SpeechRecognitionAPI) {
       try {
         recognition = new SpeechRecognitionAPI();
-        recognition.lang = state.micLang || "en-IN";
+        recognition.lang = "en-US";
         recognition.interimResults = true;
         recognition.continuous = mode !== "coach";
 
@@ -929,9 +918,7 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
       score >= 90 ? "Excellent clarity!" :
       score >= 75 ? "Strong! Almost native." :
       score >= 55 ? "Good try — check red words" : "Slow down & try again";
-    $("scoreSub").textContent = state.micLang === "en-IN"
-      ? "Indian-friendly mic • Compare with US audio"
-      : "Strict US mic • Tested against en-US";
+    $("scoreSub").textContent = "American English mic • Tested against en-US";
     renderWordTokens($("wordDiffBox"), tokens);
     updateMissedWords(tokens);
     $("transcriptLine").textContent = transcriptMsg;
@@ -1143,7 +1130,6 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
 
   // --- Init ---
   updateAiStatusUI();
-  updateMicModeUI();
   renderCategories();
   renderShadowing();
   renderFreePrompt();
