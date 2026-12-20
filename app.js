@@ -69,6 +69,9 @@
   let userAudioUrls = { coach: null, shadow: null, free: null };
   let userAudioBlobs = { coach: null, shadow: null, free: null };
 
+  // --- DOM Helpers ---
+  const $ = (id) => document.getElementById(id);
+
   // --- AI Key Management ---
   const getGeminiKey = () => localStorage.getItem(AI_KEY_STORAGE) || "";
 
@@ -104,9 +107,6 @@
     updateAiStatusUI();
     $("aiModal").classList.add("hidden");
   });
-
-  // --- DOM Helpers ---
-  const $ = (id) => document.getElementById(id);
 
   // --- Navigation ---
   document.querySelectorAll(".nav-item").forEach((btn) => {
