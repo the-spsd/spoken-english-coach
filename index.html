@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>VoiceCraft — Spoken English Coach</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-name">VoiceCraft</span>
+      </div>
+      <div class="header-pills">
+        <button id="aiSettingsBtn" class="pill-btn ai-pill" title="Configure AI Voice Coach">
+          <span id="aiStatusLabel">✨ AI Setup</span>
+        </button>
+        <button id="micModeBtn" class="pill-btn" title="Switch mic listening mode">
+          <span id="micModeLabel">🇮🇳→🇺🇸 Guide</span>
+        </button>
+        <div class="streak-pill" title="Daily practice streak">
+          <span>🔥</span>
+          <span id="streakCount">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- TAB 1: PRACTICE (Drills & Coach) -->
+      <section id="tab-practice" class="tab-view active">
+        <!-- Category Selector View -->
+        <div id="categoryListView">
+          <div class="hero-card">
+            <div class="hero-top">
+              <div>
+                <p class="eyebrow">INDIAN → AMERICAN COACH</p>
+                <h1 class="hero-title">Master the US Accent</h1>
+              </div>
+              <div class="ring-wrap">
+                <svg class="progress-ring" width="60" height="60" viewBox="0 0 60 60">
+                  <circle class="ring-bg" cx="30" cy="30" r="24" />
+                  <circle id="dailyRing" class="ring-fg" cx="30" cy="30" r="24" />
+                </svg>
+                <span id="dailyGoalText" class="ring-text">0/5</span>
+              </div>
+            </div>
+            <p class="hero-sub">Coach speaks in American English (en-US). Mic understands Indian English (en-IN) or Strict US mode.</p>
+          </div>
+
+          <div class="section-header">
+            <h2>Sound &amp; Accent Drills</h2>
+            <span class="muted-label" id="totalMasteredLabel">0 mastered</span>
+          </div>
+
+          <div id="categoryCards" class="category-grid"></div>
+        </div>
+
+        <!-- Active Lesson Coach View -->
+        <div id="coachView" class="hidden">
+          <div class="coach-nav">
+            <button id="backToCategoriesBtn" class="ghost-btn">← All Drills</button>
+            <span id="lessonCounter" class="lesson-counter">1 / 3</span>
+          </div>
+
+          <div class="coach-card">
+            <div class="coach-meta">
+              <span id="coachBadge" class="badge">TH Sounds</span>
+              <span id="coachFocus" class="focus-text">Voiceless /θ/</span>
+            </div>
+
+            <p id="coachPhrase" class="target-phrase"></p>
+            <p id="coachIpa" class="ipa-text"></p>
+
+            <!-- Syllable / Stress Breakdown -->
+            <div id="syllableStrip" class="syllable-strip"></div>
+
+            <!-- Listen Controls -->
+            <div class="listen-row">
+              <button id="listenNormalBtn" class="action-btn secondary">
+                <span>🔊</span> Listen
+              </button>
+              <button id="listenSlowBtn" class="action-btn secondary">
+                <span>🐢</span> 0.75x Slow
+              </button>
+            </div>
+
+            <!-- Indian Habit -> American Target -->
+            <div id="accentShiftBox" class="shift-box hidden">
+              <div class="shift-row">
+                <span class="shift-tag indian">🇮🇳 Habit</span>
+                <span id="indianHabitText" class="shift-text"></span>
+              </div>
+              <div class="shift-row">
+                <span class="shift-tag american">🇺🇸 Target</span>
+                <span id="americanGuideText" class="shift-text"></span>
+              </div>
+            </div>
+
+            <!-- Articulation Tip -->
+            <div class="tip-box">
+              <div class="tip-title">💡 Mouth &amp; Tongue Tip</div>
+              <p id="coachTip" class="tip-body"></p>
+            </div>
+          </div>
+
+          <!-- Recording & Feedback Studio -->
+          <div class="studio-card">
+            <div class="visualizer-wrap">
+              <canvas id="micCanvas" width="320" height="48"></canvas>
+              <span id="recordingStatus" class="rec-status">Tap mic and read the phrase aloud</span>
+            </div>
+
+            <div class="mic-controls">
+              <button id="recordBtn" class="mic-btn" aria-label="Start or stop recording">
+                <span class="mic-icon" id="micIcon">🎙️</span>
+              </button>
+            </div>
+
+            <!-- Playback & Results -->
+            <div id="resultPanel" class="result-panel hidden">
+              <div class="score-row">
+                <div class="score-badge" id="scoreBadge">
+                  <span id="scoreValue">--</span>%
+                </div>
+                <div class="score-details">
+                  <div id="scoreVerdict" class="score-verdict">Good effort!</div>
+                  <div id="scoreSub" class="score-sub">Word match &amp; clarity</div>
+                </div>
+                <button id="playUserAudioBtn" class="mini-play-btn hidden">▶ My Voice</button>
+              </div>
+
+              <div id="wordDiffBox" class="word-diff-box"></div>
+              <p id="transcriptLine" class="transcript-line"></p>
+
+              <!-- AI Pronunciation Feedback (BoldVoice-style) -->
+              <div id="aiFeedbackBox" class="ai-feedback-box hidden"></div>
+
+              <!-- Self-rating fallback / confirmation -->
+              <div id="selfRateRow" class="self-rate-row hidden">
+                <span class="muted-label">Speech-to-text unavailable here — rate yourself:</span>
+                <div class="self-rate-btns">
+                  <button class="chip-btn" data-self-score="95">Nailed it</button>
+                  <button class="chip-btn" data-self-score="75">Getting there</button>
+                  <button class="chip-btn" data-self-score="50">Retry</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lesson-footer">
+            <button id="prevLessonBtn" class="ghost-btn">← Prev</button>
+            <button id="nextLessonBtn" class="action-btn primary">Next Phrase →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: FLUENCY & SHADOWING -->
+      <section id="tab-fluency" class="tab-view">
+        <div class="section-header">
+          <h2>Shadowing &amp; Free Speak</h2>
+        </div>
+
+        <div class="mode-switch">
+          <button id="modeShadowBtn" class="mode-tab active">Shadowing</button>
+          <button id="modeFreeBtn" class="mode-tab">Free Speak</button>
+        </div>
+
+        <!-- Shadowing Mode -->
+        <div id="shadowingPanel">
+          <div id="passageSelector" class="passage-pills"></div>
+          <div class="coach-card">
+            <div class="coach-meta">
+              <span id="passageLevel" class="badge">Work &amp; Tech</span>
+              <span id="passageTargetWpm" class="focus-text">Target: 135 WPM</span>
+            </div>
+            <h3 id="passageTitle" class="passage-title"></h3>
+            <p id="passageText" class="passage-body"></p>
+            <div class="listen-row">
+              <button id="listenPassageBtn" class="action-btn secondary">🔊 Hear Model</button>
+              <button id="stopSpeechBtn" class="action-btn secondary">⏹ Stop</button>
+            </div>
+          </div>
+
+          <div class="studio-card">
+            <div class="mic-controls">
+              <button id="shadowRecordBtn" class="mic-btn">
+                <span class="mic-icon" id="shadowMicIcon">🎙️</span>
+              </button>
+            </div>
+            <p id="shadowStatus" class="rec-status">Record yourself reading the passage</p>
+            <div id="shadowResult" class="result-panel hidden">
+              <div class="metrics-grid">
+                <div class="metric-box">
+                  <span class="metric-val" id="shadowAccuracy">--%</span>
+                  <span class="metric-lbl">Accuracy</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-val" id="shadowWpm">--</span>
+                  <span class="metric-lbl">WPM Pace</span>
+                </div>
+              </div>
+              <div id="shadowWordDiff" class="word-diff-box"></div>
+              <button id="playShadowAudioBtn" class="action-btn secondary full-width hidden">▶ Listen to My Recording</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Free Speak Mode -->
+        <div id="freeSpeakPanel" class="hidden">
+          <div class="coach-card">
+            <div class="coach-meta">
+              <span class="badge">Daily Prompt</span>
+              <button id="newPromptBtn" class="ghost-btn small">↻ New Prompt</button>
+            </div>
+            <p id="freePromptText" class="target-phrase"></p>
+            <p class="tip-body">Speak naturally for 20–45 seconds. We'll track your pace (WPM) and filler words (um, uh, like, basically).</p>
+          </div>
+
+          <div class="studio-card">
+            <div class="mic-controls">
+              <button id="freeRecordBtn" class="mic-btn">
+                <span class="mic-icon" id="freeMicIcon">🎙️</span>
+              </button>
+            </div>
+            <p id="freeStatus" class="rec-status">Tap to start speaking</p>
+            <div id="freeResult" class="result-panel hidden">
+              <div class="metrics-grid">
+                <div class="metric-box">
+                  <span class="metric-val" id="freeWpm">--</span>
+                  <span class="metric-lbl">WPM Pace</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-val" id="freeFillers">0</span>
+                  <span class="metric-lbl">Filler Words</span>
+                </div>
+              </div>
+              <p id="freeTranscript" class="transcript-line"></p>
+              <button id="playFreeAudioBtn" class="action-btn secondary full-width hidden">▶ Listen to My Recording</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MY LIST (Custom Phrases) -->
+      <section id="tab-custom" class="tab-view">
+        <div class="section-header">
+          <h2>My Practice List</h2>
+          <span class="muted-label">Saved on device</span>
+        </div>
+
+        <form id="customForm" class="custom-form">
+          <input id="customPhraseInput" type="text" placeholder="Add a tricky word or sentence..." required />
+          <input id="customTipInput" type="text" placeholder="Optional note (e.g., stress 2nd syllable)" />
+          <button type="submit" class="action-btn primary full-width">+ Add to My List</button>
+        </form>
+
+        <div id="customList" class="custom-list"></div>
+      </section>
+
+      <!-- TAB 4: PROGRESS -->
+      <section id="tab-progress" class="tab-view">
+        <div class="section-header">
+          <h2>Your Progress</h2>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value" id="statStreak">0</span>
+            <span class="stat-label">Day Streak</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-label">Drills Done</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statAvg">--%</span>
+            <span class="stat-label">Avg Score</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="statMastered">0</span>
+            <span class="stat-label">Mastered (85%+)</span>
+          </div>
+        </div>
+
+        <div class="coach-card">
+          <h3 class="passage-title">Recent Attempts</h3>
+          <div id="historyList" class="history-list">
+            <p class="muted-label">No attempts yet. Try a phrase in Practice!</p>
+          </div>
+        </div>
+
+        <div class="coach-card">
+          <h3 class="passage-title">Phone &amp; Mic Setup</h3>
+          <p class="tip-body">
+            Mobile browsers require <strong>HTTPS</strong> (or <code>localhost</code>) for microphone access.
+            Add this page to your phone's Home Screen for a full-screen app experience.
+          </p>
+          <button id="resetProgressBtn" class="ghost-btn danger">Reset All Progress</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="practice">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">Practice</span>
+      </button>
+      <button class="nav-item" data-tab="fluency">
+        <span class="nav-icon">🌊</span>
+        <span class="nav-label">Fluency</span>
+      </button>
+      <button class="nav-item" data-tab="custom">
+        <span class="nav-icon">📝</span>
+        <span class="nav-label">My List</span>
+      </button>
+      <button class="nav-item" data-tab="progress">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">Progress</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- AI Settings Modal -->
+  <div id="aiModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>✨ AI Pronunciation Coach</h3>
+        <button id="closeAiModalBtn" class="ghost-btn">✕</button>
+      </div>
+      <p class="tip-body">
+        Enable real-time AI audio coaching (like BoldVoice) that listens to your actual voice recording, detects Indian→American accent patterns (Flap T, V/W, R, TH, vowel glides), and tells you exactly how to fix each word.
+      </p>
+      <label class="modal-label" for="geminiKeyInput">Gemini API Key (saved only on your device)</label>
+      <input id="geminiKeyInput" type="password" class="modal-input" placeholder="AIza..." autocomplete="off" />
+      <p class="muted-label" style="margin: 6px 0 12px;">
+        Get a free key from Google AI Studio (aistudio.google.com).
+      </p>
+      <div class="modal-actions">
+        <button id="clearAiKeyBtn" class="action-btn secondary">Remove Key</button>
+        <button id="saveAiKeyBtn" class="action-btn primary">Save &amp; Enable</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
