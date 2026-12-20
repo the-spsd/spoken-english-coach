@@ -350,6 +350,9 @@
     activeCategory = cat;
     activeLessons = cat.lessons;
     activeLessonIndex = 0;
+    if ($("coachView").classList.contains("hidden")) {
+      window.history.pushState({ voicecraftView: "coach" }, "", window.location.href);
+    }
     $("categoryListView").classList.add("hidden");
     $("coachView").classList.remove("hidden");
     renderLesson();
@@ -367,17 +370,80 @@
     }];
     activeLessonIndex = 0;
     document.querySelector('[data-tab="practice"]').click();
+    if ($("coachView").classList.contains("hidden")) {
+      window.history.pushState({ voicecraftView: "coach" }, "", window.location.href);
+    }
     $("categoryListView").classList.add("hidden");
     $("coachView").classList.remove("hidden");
     renderLesson();
   }
 
-  $("backToCategoriesBtn").addEventListener("click", () => {
+  function closeCoachView() {
     stopActiveRecording();
     $("coachView").classList.add("hidden");
     $("categoryListView").classList.remove("hidden");
     renderCategories();
+  }
+
+  function returnToPreviousScreen() {
+    if (!$("voicePicker").classList.contains("hidden")) {
+      $("voicePicker").classList.add("hidden");
+      return;
+    }
+    if (!$("aiModal").classList.contains("hidden")) {
+      $("aiModal").classList.add("hidden");
+      return;
+    }
+    if (!$("missedWordsPanel").classList.contains("hidden")) {
+      closeCorrectionPractice();
+      return;
+    }
+    if (!$("coachView").classList.contains("hidden")) {
+      const wasCoachHistory = window.history.state && window.history.state.voicecraftView === "coach";
+      closeCoachView();
+      if (wasCoachHistory) {
+        window.history.back();
+      }
+      return;
+    }
+
+    const activeTab = document.querySelector(".tab-view.active");
+    if (activeTab && activeTab.id !== "tab-practice") {
+      document.querySelector('[data-tab="practice"]').click();
+      return;
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  $("backToCategoriesBtn").addEventListener("click", returnToPreviousScreen);
+
+  window.addEventListener("popstate", returnToPreviousScreen);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      returnToPreviousScreen();
+    }
   });
+
+  let swipeStartX = null;
+  let swipeStartY = null;
+  document.addEventListener("touchstart", (event) => {
+    if (!event.changedTouches.length) return;
+    swipeStartX = event.changedTouches[0].clientX;
+    swipeStartY = event.changedTouches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener("touchend", (event) => {
+    if (swipeStartX === null || !event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - swipeStartX;
+    const dy = event.changedTouches[0].clientY - swipeStartY;
+    swipeStartX = null;
+    swipeStartY = null;
+    if (dx > 90 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      returnToPreviousScreen();
+    }
+  }, { passive: true });
 
   function renderLesson() {
     const lesson = activeLessons[activeLessonIndex];
