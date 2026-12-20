@@ -200,7 +200,7 @@
     ollama: {
       endpoint: "http://localhost:11434",
       model: "llama3.2",
-      help: "Use Ollama on this computer or phone network. Start Ollama and allow your browser to reach its API.",
+      help: "Best for local use: run VoiceCraft on localhost. For this HTTPS site, Ollama needs an HTTPS reachable endpoint and CORS allowed for https://the-spsd.github.io.",
       links: [["Get Ollama", "https://ollama.com/download"], ["Ollama models", "https://ollama.com/library"]]
     }
   };
@@ -319,6 +319,16 @@
     status.className = "ai-setup-status";
     $("testAiBtn").disabled = true;
 
+    if (provider === "ollama" &&
+        window.location.protocol === "https:" &&
+        endpoint.toLowerCase().startsWith("http://")) {
+      status.textContent =
+        "This HTTPS app cannot call a plain HTTP Ollama endpoint. Open VoiceCraft on HTTP localhost, or use a secure HTTPS Ollama tunnel. Also allow https://the-spsd.github.io in OLLAMA_ORIGINS.";
+      status.className = "ai-setup-status error";
+      $("testAiBtn").disabled = false;
+      return;
+    }
+
     try {
       let resp;
       if (provider === "gemini") {
@@ -350,7 +360,12 @@
         : "Connection successful.";
       status.className = "ai-setup-status success";
     } catch (err) {
-      status.textContent = `Connection failed: ${err.message}. Check CORS, endpoint, network, key, and model.`;
+      if (provider === "ollama") {
+        status.textContent =
+          `Ollama could not be reached. Set OLLAMA_ORIGINS=https://the-spsd.github.io, restart Ollama, and use an HTTPS tunnel or HTTP localhost. ${err.message}`;
+      } else {
+        status.textContent = `Connection failed: ${err.message}. Check CORS, endpoint, network, key, and model.`;
+      }
       status.className = "ai-setup-status error";
     } finally {
       $("testAiBtn").disabled = false;
