@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=missed-phrase-1" />
+  <link rel="stylesheet" href="styles.css?v=voice-choice-1" />
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -30,6 +30,23 @@
     <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
     <symbol id="icon-fire" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7-3 7-7 0-3-1.5-5.5-4-8-.3 3-2 4-3.5 5.5C10 14 8.5 11.5 9.5 7 6 9.5 5 12.5 5 15c0 4 3 7 7 7Z"/></symbol>
   </svg>
+  <div id="voicePicker" class="voice-picker hidden" role="dialog" aria-label="Choose a voice">
+    <div class="voice-picker-head">
+      <div>
+        <span class="voice-picker-label">Reading voice</span>
+        <strong id="currentVoiceName">Automatic</strong>
+      </div>
+      <button id="closeVoicePickerBtn" class="voice-icon-btn" type="button" aria-label="Close voice choices">
+        <svg class="icon"><use href="#icon-close"/></svg>
+      </button>
+    </div>
+    <div class="voice-picker-controls">
+      <select id="voiceSelect" class="voice-select" aria-label="Select voice"></select>
+      <button id="nextVoiceBtn" class="voice-icon-btn" type="button" title="Try next voice" aria-label="Try next voice">
+        <svg class="icon"><use href="#icon-repeat"/></svg>
+      </button>
+    </div>
+  </div>
   <div class="app-shell">
     <!-- Top Header -->
     <header class="top-bar">
@@ -443,6 +460,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=missed-phrase-1"></script>
+  <script src="app.js?v=voice-choice-1"></script>
 </body>
 </html>

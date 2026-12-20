@@ -2,6 +2,7 @@
   const STORAGE_KEY = "voicecraft_state_v1";
   const AI_CONFIG_STORAGE = "voicecraft_ai_config";
   const THEME_STORAGE = "voicecraft_theme";
+  const VOICE_STORAGE = "voicecraft_voice";
   const DAILY_GOAL = 5;
   const DATA = window.VOICECRAFT_DATA;
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -77,6 +78,82 @@
 
   // --- DOM Helpers ---
   const $ = (id) => document.getElementById(id);
+
+  function getAmericanVoices() {
+    if (!("speechSynthesis" in window)) return [];
+    const voices = window.speechSynthesis.getVoices();
+    const usVoices = voices.filter((voice) =>
+      /^en[-_]US/i.test(voice.lang) || /United States|US English/i.test(voice.name)
+    );
+    return usVoices.length ? usVoices : voices.filter((voice) => /^en/i.test(voice.lang));
+  }
+
+  function friendlyVoiceName(voice) {
+    return voice.name
+      .replace(/Microsoft|Google|Apple|Natural|Online|Desktop/g, "")
+      .replace(/\s+/g, " ")
+      .trim() || "English Voice";
+  }
+
+  function getSelectedVoice() {
+    const voices = getAmericanVoices();
+    const savedName = localStorage.getItem(VOICE_STORAGE);
+    return voices.find((voice) => voice.name === savedName) ||
+      voices.find((voice) => /Samantha|Jenny|Aria|Ava|Natural|Google US/i.test(voice.name)) ||
+      voices[0] ||
+      null;
+  }
+
+  function populateVoicePicker() {
+    const voices = getAmericanVoices();
+    const select = $("voiceSelect");
+    const selected = getSelectedVoice();
+    select.innerHTML = voices.map((voice) =>
+      `<option value="${escapeHtml(voice.name)}">${escapeHtml(friendlyVoiceName(voice))}</option>`
+    ).join("");
+
+    if (selected) {
+      select.value = selected.name;
+      $("currentVoiceName").textContent = friendlyVoiceName(selected);
+    } else {
+      $("currentVoiceName").textContent = "Automatic device voice";
+    }
+  }
+
+  function openVoicePicker() {
+    populateVoicePicker();
+    $("voicePicker").classList.remove("hidden");
+  }
+
+  function cycleNextVoice() {
+    const voices = getAmericanVoices();
+    if (!voices.length) {
+      populateVoicePicker();
+      return;
+    }
+    const selected = getSelectedVoice();
+    const currentIndex = voices.findIndex((voice) => voice.name === selected?.name);
+    const next = voices[(currentIndex + 1) % voices.length];
+    localStorage.setItem(VOICE_STORAGE, next.name);
+    populateVoicePicker();
+    speakText("This is a clear American English voice.", 0.92);
+  }
+
+  $("closeVoicePickerBtn").addEventListener("click", () => {
+    $("voicePicker").classList.add("hidden");
+  });
+
+  $("nextVoiceBtn").addEventListener("click", cycleNextVoice);
+
+  $("voiceSelect").addEventListener("change", () => {
+    localStorage.setItem(VOICE_STORAGE, $("voiceSelect").value);
+    populateVoicePicker();
+    speakText("This is a clear American English voice.", 0.92);
+  });
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.onvoiceschanged = populateVoicePicker;
+  }
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -232,19 +309,10 @@
     utter.lang = "en-US";
     utter.rate = rate;
 
-    const voices = window.speechSynthesis.getVoices();
-    const usVoices = voices.filter((v) => v.lang === "en-US" || v.lang === "en_US");
-    const preferred =
-      usVoices.find((v) => /google us|samantha|jenny|aria|ava|natural/i.test(v.name)) ||
-      usVoices[0] ||
-      voices.find((v) => v.lang.startsWith("en"));
-    if (preferred) utter.voice = preferred;
+    const selected = getSelectedVoice();
+    if (selected) utter.voice = selected;
 
     window.speechSynthesis.speak(utter);
-  }
-
-  if ("speechSynthesis" in window) {
-    window.speechSynthesis.onvoiceschanged = () => {};
   }
 
   // --- Category List & Daily Goal ---
@@ -348,6 +416,7 @@
   }
 
   $("listenNormalBtn").addEventListener("click", () => {
+    openVoicePicker();
     speakText(activeLessons[activeLessonIndex].phrase, 1.0);
   });
 
@@ -975,7 +1044,10 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
   $("playFreeAudioBtn").addEventListener("click", () => playAudio(userAudioUrls.free));
 
   $("listenCorrectionBtn").addEventListener("click", () => {
-    if (correctionWord) speakText(correctionWord, 0.75);
+    if (correctionWord) {
+      openVoicePicker();
+      speakText(correctionWord, 0.75);
+    }
   });
 
   $("autoRepeatBtn").addEventListener("click", () => {
@@ -1086,6 +1158,7 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
   }
 
   $("listenPassageBtn").addEventListener("click", () => {
+    openVoicePicker();
     speakText(DATA.shadowingPassages[activePassageIndex].text, 0.95);
   });
 
