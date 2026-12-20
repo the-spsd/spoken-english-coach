@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=ollama-guide-1" />
+  <link rel="stylesheet" href="styles.css?v=voice-women-1" />
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -39,6 +39,11 @@
       <button id="closeVoicePickerBtn" class="voice-icon-btn" type="button" aria-label="Close voice choices">
         <svg class="icon"><use href="#icon-close"/></svg>
       </button>
+    </div>
+    <div id="voiceFilterGroup" class="voice-filter-group" role="group" aria-label="Filter reading voices">
+      <button type="button" class="voice-filter active" data-voice-filter="all">All</button>
+      <button type="button" class="voice-filter" data-voice-filter="women">Women</button>
+      <button type="button" class="voice-filter" data-voice-filter="men">Men</button>
     </div>
     <div class="voice-picker-controls">
       <select id="voiceSelect" class="voice-select" aria-label="Select voice"></select>
@@ -465,6 +470,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=ollama-guide-1"></script>
+  <script src="app.js?v=voice-women-1"></script>
 </body>
 </html>

@@ -172,6 +172,31 @@ html, body {
   grid-template-columns: minmax(0, 1fr) 38px;
 }
 
+.voice-filter-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.voice-filter {
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-filter.active {
+  border-color: rgba(129, 140, 248, 0.58);
+  background: rgba(99, 102, 241, 0.18);
+  color: #c7d2fe;
+}
+
 .voice-select {
   min-width: 0;
   height: 38px;

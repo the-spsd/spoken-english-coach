@@ -3,6 +3,7 @@
   const AI_CONFIG_STORAGE = "voicecraft_ai_config";
   const THEME_STORAGE = "voicecraft_theme";
   const VOICE_STORAGE = "voicecraft_voice";
+  const VOICE_FILTER_STORAGE = "voicecraft_voice_filter";
   const DAILY_GOAL = 5;
   const DATA = window.VOICECRAFT_DATA;
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -95,6 +96,17 @@
       .trim() || "English Voice";
   }
 
+  function getVoiceGender(voice) {
+    const name = `${voice.name || ""} ${voice.voiceURI || ""}`.toLowerCase();
+    if (/female|woman|samantha|victoria|ava|allison|susan|zira|jenny|aria|sara|ana|hazel|michelle|karen|serena|tessa|moira|fiona|veena|raveena|julia|emma|olivia|amy|alice|natalie|claire|linda/.test(name)) {
+      return "women";
+    }
+    if (/male|man|daniel|david|mark|james|alex|tom|ryan|fred|george|richard|aaron|guy|jack|christopher|noah/.test(name)) {
+      return "men";
+    }
+    return "other";
+  }
+
   function getSelectedVoice() {
     const voices = getAmericanVoices();
     const savedName = localStorage.getItem(VOICE_STORAGE);
@@ -108,9 +120,32 @@
     const voices = getAmericanVoices();
     const select = $("voiceSelect");
     const selected = getSelectedVoice();
-    select.innerHTML = voices.map((voice) =>
-      `<option value="${escapeHtml(voice.name)}">${escapeHtml(friendlyVoiceName(voice))}</option>`
-    ).join("");
+    const filter = localStorage.getItem(VOICE_FILTER_STORAGE) || "all";
+
+    document.querySelectorAll(".voice-filter").forEach((button) => {
+      button.classList.toggle("active", button.dataset.voiceFilter === filter);
+    });
+
+    const filtered = filter === "all"
+      ? [...voices].sort((a, b) =>
+          Number(getVoiceGender(b) === "women") - Number(getVoiceGender(a) === "women")
+        )
+      : voices.filter((voice) => getVoiceGender(voice) === filter);
+
+    const women = filtered.filter((voice) => getVoiceGender(voice) === "women");
+    const men = filtered.filter((voice) => getVoiceGender(voice) === "men");
+    const other = filtered.filter((voice) => getVoiceGender(voice) === "other");
+
+    const optionGroup = (label, group) => group.length
+      ? `<optgroup label="${label}">${group.map((voice) =>
+          `<option value="${escapeHtml(voice.name)}">${escapeHtml(friendlyVoiceName(voice))}</option>`
+        ).join("")}</optgroup>`
+      : "";
+
+    select.innerHTML =
+      optionGroup("Women voices", women) +
+      optionGroup("Men voices", men) +
+      optionGroup("Other voices", other);
 
     if (selected) {
       select.value = selected.name;
@@ -126,7 +161,11 @@
   }
 
   function cycleNextVoice() {
-    const voices = getAmericanVoices();
+    const filter = localStorage.getItem(VOICE_FILTER_STORAGE) || "all";
+    const available = getAmericanVoices();
+    const voices = filter === "all"
+      ? available
+      : available.filter((voice) => getVoiceGender(voice) === filter);
     if (!voices.length) {
       populateVoicePicker();
       return;
@@ -144,6 +183,16 @@
   });
 
   $("nextVoiceBtn").addEventListener("click", cycleNextVoice);
+
+  document.querySelectorAll(".voice-filter").forEach((button) => {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.voiceFilter;
+      localStorage.setItem(VOICE_FILTER_STORAGE, filter);
+      populateVoicePicker();
+      const selected = getSelectedVoice();
+      if (selected) speakText("This is a clear American English voice.", 0.92);
+    });
+  });
 
   $("voiceSelect").addEventListener("change", () => {
     localStorage.setItem(VOICE_STORAGE, $("voiceSelect").value);
