@@ -1,6 +1,6 @@
 (() => {
   const STORAGE_KEY = "voicecraft_state_v1";
-  const AI_KEY_STORAGE = "voicecraft_gemini_key";
+  const AI_CONFIG_STORAGE = "voicecraft_ai_config";
   const DAILY_GOAL = 5;
   const DATA = window.VOICECRAFT_DATA;
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -68,42 +68,110 @@
   let latestTranscript = "";
   let userAudioUrls = { coach: null, shadow: null, free: null };
   let userAudioBlobs = { coach: null, shadow: null, free: null };
+  let correctionMode = false;
+  let correctionWord = "";
+  let missedWords = [];
+  let repeatLoopTimer = null;
 
   // --- DOM Helpers ---
   const $ = (id) => document.getElementById(id);
 
-  // --- AI Key Management ---
-  const getGeminiKey = () => localStorage.getItem(AI_KEY_STORAGE) || "";
+  // --- AI Provider Management ---
+  const AI_DEFAULTS = {
+    gemini: {
+      endpoint: "https://generativelanguage.googleapis.com",
+      model: "gemini-2.5-flash",
+      help: "Direct Google Gemini API. Create a key in Google AI Studio.",
+      links: [["Get Gemini API key", "https://aistudio.google.com/app/apikey"]]
+    },
+    openai: {
+      endpoint: "https://api.openai.com/v1",
+      model: "gpt-4o-mini",
+      help: "Use OpenAI or another provider with an OpenAI-compatible /chat/completions endpoint.",
+      links: [
+        ["Get OpenAI API key", "https://platform.openai.com/api-keys"],
+        ["OpenAI API reference", "https://platform.openai.com/docs/api-reference"]
+      ]
+    },
+    github: {
+      endpoint: "https://models.inference.ai.azure.com",
+      model: "gpt-4o-mini",
+      help: "Use GitHub Models with a GitHub personal access token that has Models access.",
+      links: [["GitHub Models", "https://github.com/marketplace/models"], ["Create a personal token", "https://github.com/settings/tokens"]]
+    },
+    ollama: {
+      endpoint: "http://localhost:11434",
+      model: "llama3.2",
+      help: "Use Ollama on this computer or phone network. Start Ollama and allow your browser to reach its API.",
+      links: [["Get Ollama", "https://ollama.com/download"], ["Ollama models", "https://ollama.com/library"]]
+    }
+  };
+
+  function getAIConfig() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(AI_CONFIG_STORAGE) || "{}");
+      return { provider: "gemini", endpoint: "", model: "", key: "", ...saved };
+    } catch (_) {
+      return { provider: "gemini", endpoint: "", model: "", key: "" };
+    }
+  }
+
+  function isAIConfigured(config = getAIConfig()) {
+    if (config.provider === "ollama") return Boolean(config.endpoint && config.model);
+    return Boolean(config.key);
+  }
 
   function updateAiStatusUI() {
-    const hasKey = Boolean(getGeminiKey());
-    $("aiStatusLabel").textContent = hasKey ? "✨ AI On" : "✨ AI Setup";
-    $("aiSettingsBtn").classList.toggle("active", hasKey);
+    const enabled = isAIConfigured();
+    $("aiStatusLabel").textContent = enabled ? "✨ AI On" : "✨ AI Setup";
+    $("aiSettingsBtn").classList.toggle("active", enabled);
+  }
+
+  function updateAIProviderFields() {
+    const provider = $("aiProviderSelect").value;
+    const defaults = AI_DEFAULTS[provider];
+    const saved = getAIConfig();
+    const endpoint = saved.provider === provider && saved.endpoint ? saved.endpoint : defaults.endpoint;
+    const model = saved.provider === provider && saved.model ? saved.model : defaults.model;
+    const key = saved.provider === provider ? saved.key : "";
+
+    $("aiEndpointInput").value = endpoint;
+    $("aiModelInput").value = model;
+    $("aiKeyInput").value = key;
+    $("aiProviderHelp").textContent = defaults.help;
+    $("aiKeyLabel").classList.toggle("hidden", provider === "ollama");
+    $("aiKeyInput").classList.toggle("hidden", provider === "ollama");
+    $("aiKeyLinks").innerHTML = defaults.links.map(([label, url]) =>
+      `<a href="${url}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
+    ).join("");
   }
 
   $("aiSettingsBtn").addEventListener("click", () => {
-    $("geminiKeyInput").value = getGeminiKey();
+    const config = getAIConfig();
+    $("aiProviderSelect").value = AI_DEFAULTS[config.provider] ? config.provider : "gemini";
+    updateAIProviderFields();
     $("aiModal").classList.remove("hidden");
   });
 
-  $("closeAiModalBtn").addEventListener("click", () => {
-    $("aiModal").classList.add("hidden");
-  });
+  $("aiProviderSelect").addEventListener("change", updateAIProviderFields);
+  $("closeAiModalBtn").addEventListener("click", () => $("aiModal").classList.add("hidden"));
 
   $("saveAiKeyBtn").addEventListener("click", () => {
-    const key = $("geminiKeyInput").value.trim();
-    if (key) {
-      localStorage.setItem(AI_KEY_STORAGE, key);
-    } else {
-      localStorage.removeItem(AI_KEY_STORAGE);
-    }
+    const config = {
+      provider: $("aiProviderSelect").value,
+      endpoint: $("aiEndpointInput").value.trim().replace(/\/+$/, ""),
+      model: $("aiModelInput").value.trim(),
+      key: $("aiKeyInput").value.trim()
+    };
+    localStorage.setItem(AI_CONFIG_STORAGE, JSON.stringify(config));
     updateAiStatusUI();
     $("aiModal").classList.add("hidden");
   });
 
   $("clearAiKeyBtn").addEventListener("click", () => {
-    localStorage.removeItem(AI_KEY_STORAGE);
-    $("geminiKeyInput").value = "";
+    localStorage.removeItem(AI_CONFIG_STORAGE);
+    $("aiProviderSelect").value = "gemini";
+    updateAIProviderFields();
     updateAiStatusUI();
     $("aiModal").classList.add("hidden");
   });
@@ -254,6 +322,7 @@
     $("aiFeedbackBox").classList.add("hidden");
     $("aiFeedbackBox").innerHTML = "";
     $("recordingStatus").textContent = "Tap mic and read the phrase aloud";
+    closeCorrectionPractice();
     clearCanvas();
   }
 
@@ -496,7 +565,9 @@
     if (mode === "coach") {
       $("recordBtn").classList.toggle("recording", recording);
       $("micIcon").textContent = recording ? "⏹" : "🎙️";
-      $("recordingStatus").textContent = recording ? "Listening… tap again to finish" : "Processing…";
+      $("recordingStatus").textContent = recording
+        ? (correctionMode ? `Repeat: "${correctionWord}"` : "Listening… tap again to finish")
+        : "Processing…";
     } else if (mode === "shadow") {
       $("shadowRecordBtn").classList.toggle("recording", recording);
       $("shadowMicIcon").textContent = recording ? "⏹" : "🎙️";
@@ -517,6 +588,32 @@
       $("resultPanel").classList.remove("hidden");
       $("playUserAudioBtn").classList.toggle("hidden", !userAudioUrls.coach);
 
+      if (correctionMode && correctionWord) {
+        if (latestTranscript) {
+          const target = normalizeWords(correctionWord)[0] || correctionWord;
+          const spoken = normalizeWords(latestTranscript);
+          let best = 0;
+          spoken.forEach((word) => {
+            best = Math.max(best, similarity(target, word));
+          });
+          const score = Math.round(best * 100);
+          if (score >= 85) {
+            $("correctionStatus").textContent = `Clear! "${correctionWord}" sounded close enough.`;
+            $("correctionStatus").className = "correction-status clear";
+            markCurrentWordClear(false);
+          } else {
+            $("correctionStatus").textContent =
+              `Heard "${latestTranscript}". Try again slowly, or use the listen button.`;
+            $("correctionStatus").className = "correction-status retry";
+          }
+        } else {
+          $("correctionStatus").textContent =
+            "No speech detected. Tap the mic, pause briefly, and repeat just the word.";
+          $("correctionStatus").className = "correction-status retry";
+        }
+        return;
+      }
+
       if (latestTranscript) {
         $("selfRateRow").classList.add("hidden");
         const { score, tokens } = evaluateAttempt(lesson.phrase, latestTranscript);
@@ -532,8 +629,8 @@
         $("selfRateRow").classList.remove("hidden");
       }
 
-      if (getGeminiKey() && userAudioBlobs.coach) {
-        analyzeWithGeminiAI(lesson, userAudioBlobs.coach, latestTranscript);
+      if (isAIConfigured() && userAudioBlobs.coach) {
+        analyzeWithAI(lesson, userAudioBlobs.coach, latestTranscript);
       } else {
         $("aiFeedbackBox").classList.remove("hidden");
         $("aiFeedbackBox").innerHTML = `
@@ -592,9 +689,9 @@
     });
   }
 
-  async function analyzeWithGeminiAI(lesson, audioBlob, transcriptHint) {
-    const apiKey = getGeminiKey();
-    if (!apiKey) return;
+  async function analyzeWithAI(lesson, audioBlob, transcriptHint) {
+    const config = getAIConfig();
+    if (!isAIConfigured(config)) return;
 
     const box = $("aiFeedbackBox");
     box.classList.remove("hidden");
@@ -627,29 +724,63 @@ Respond ONLY with valid JSON matching this schema:
 }
 Keep corrections to the top 1-3 most impactful items. If pronunciation was near-native, corrections can be empty [].`;
 
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
+      let rawText = "{}";
+
+      if (config.provider === "gemini") {
+        const resp = await fetch(
+          `${config.endpoint}/v1beta/models/${encodeURIComponent(config.model)}:generateContent?key=${encodeURIComponent(config.key)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: cleanMime, data: base64Audio } }
+                ]
+              }],
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          }
+        );
+        if (!resp.ok) throw new Error(`API ${resp.status}`);
+        const data = await resp.json();
+        rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      } else if (config.provider === "ollama") {
+        const resp = await fetch(`${config.endpoint}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inlineData: { mimeType: cleanMime, data: base64Audio } }
-              ]
-            }],
-            generationConfig: { responseMimeType: "application/json" }
+            model: config.model,
+            stream: false,
+            format: "json",
+            messages: [{ role: "user", content: prompt }]
           })
-        }
-      );
-
-      if (!resp.ok) {
-        throw new Error(`API ${resp.status}`);
+        });
+        if (!resp.ok) throw new Error(`API ${resp.status}`);
+        const data = await resp.json();
+        rawText = data?.message?.content || "{}";
+      } else {
+        const resp = await fetch(`${config.endpoint}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${config.key}`
+          },
+          body: JSON.stringify({
+            model: config.model,
+            response_format: { type: "json_object" },
+            messages: [
+              { role: "system", content: "You are an expert American English pronunciation coach." },
+              { role: "user", content: `${prompt}\n\nAudio analysis is unavailable; judge from the speech-to-text text and phrase.` }
+            ]
+          })
+        });
+        if (!resp.ok) throw new Error(`API ${resp.status}`);
+        const data = await resp.json();
+        rawText = data?.choices?.[0]?.message?.content || "{}";
       }
 
-      const data = await resp.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
       const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
       const ai = JSON.parse(cleaned);
 
@@ -675,7 +806,7 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
       box.innerHTML = `
         <div class="ai-header">
           <span>✨ AI Pronunciation Coach</span>
-          <span>Gemini Audio</span>
+          <span>${escapeHtml(config.provider === "gemini" ? "Gemini Audio" : config.provider === "ollama" ? "Ollama Local" : "External AI")}</span>
         </div>
         ${ai.strength ? `<p class="ai-strength">✓ ${escapeHtml(ai.strength)}</p>` : ""}
         <div class="ai-correction-list">${corrHtml}</div>
@@ -684,7 +815,7 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
     } catch (err) {
       box.innerHTML = `
         <div class="ai-header"><span>✨ AI Coach</span></div>
-        <p class="ai-next-tip">Could not reach Gemini AI (${escapeHtml(err.message)}). Check your API key in ✨ AI Setup.</p>
+        <p class="ai-next-tip">Could not reach ${escapeHtml(config.provider)} AI (${escapeHtml(err.message)}). Check the endpoint, model, and key in ✨ AI Setup.</p>
       `;
     }
   }
@@ -695,8 +826,82 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
       const span = document.createElement("span");
       span.className = `word-token ${t.status}`;
       span.textContent = t.word;
+      if (t.status === "miss" || t.status === "close") {
+        span.className += " actionable";
+        span.title = `Practice "${t.word}"`;
+        span.setAttribute("role", "button");
+        span.tabIndex = 0;
+        span.addEventListener("click", () => openCorrectionPractice(t.word));
+        span.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") openCorrectionPractice(t.word);
+        });
+      }
       container.appendChild(span);
     });
+  }
+
+  function stopRepeatLoop() {
+    if (repeatLoopTimer) {
+      window.clearInterval(repeatLoopTimer);
+      repeatLoopTimer = null;
+    }
+    $("autoRepeatBtn").textContent = "🔁 Repeat Loop";
+  }
+
+  function openCorrectionPractice(word) {
+    stopRepeatLoop();
+    correctionMode = true;
+    correctionWord = word;
+    $("missedWordsPanel").classList.remove("hidden");
+    $("correctionWord").textContent = word;
+    $("markWordClearBtn").textContent = "✓ I cleared it";
+    $("correctionStatus").textContent =
+      `Listen, then tap the mic and repeat "${word}" until it is clear.`;
+    $("correctionStatus").className = "correction-status";
+    speakText(word, 0.75);
+    $("missedWordsPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function closeCorrectionPractice() {
+    stopRepeatLoop();
+    correctionMode = false;
+    correctionWord = "";
+    $("missedWordsPanel").classList.add("hidden");
+  }
+
+  function markCurrentWordClear(moveToNext = true) {
+    const cleared = correctionWord;
+    missedWords = missedWords.filter((word) =>
+      normalizeWords(word)[0] !== normalizeWords(cleared)[0]
+    );
+
+    const nextWord = missedWords[0];
+    if (moveToNext && nextWord) {
+      openCorrectionPractice(nextWord);
+    } else if (!nextWord) {
+      stopRepeatLoop();
+      correctionMode = false;
+      $("correctionStatus").textContent = `All listed missed words cleared! "${cleared}" is complete.`;
+      $("correctionStatus").className = "correction-status clear";
+      $("markWordClearBtn").textContent = "✓ Cleared";
+    }
+  }
+
+  function updateMissedWords(tokens) {
+    missedWords = tokens
+      .filter((token) => token.status === "miss" || token.status === "close")
+      .map((token) => token.word);
+
+    if (!missedWords.length) {
+      closeCorrectionPractice();
+      return;
+    }
+
+    const panel = $("missedWordsPanel");
+    if (panel.classList.contains("hidden")) {
+      $("correctionStatus").textContent =
+        `${missedWords.length} word(s) need practice. Tap a red or amber word to begin.`;
+    }
   }
 
   function displayCoachScore(score, tokens, transcriptMsg) {
@@ -711,6 +916,7 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
       ? "Indian-friendly mic • Compare with US audio"
       : "Strict US mic • Tested against en-US";
     renderWordTokens($("wordDiffBox"), tokens);
+    updateMissedWords(tokens);
     $("transcriptLine").textContent = transcriptMsg;
   }
 
@@ -736,6 +942,31 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
   $("playUserAudioBtn").addEventListener("click", () => playAudio(userAudioUrls.coach));
   $("playShadowAudioBtn").addEventListener("click", () => playAudio(userAudioUrls.shadow));
   $("playFreeAudioBtn").addEventListener("click", () => playAudio(userAudioUrls.free));
+
+  $("listenCorrectionBtn").addEventListener("click", () => {
+    if (correctionWord) speakText(correctionWord, 0.75);
+  });
+
+  $("autoRepeatBtn").addEventListener("click", () => {
+    if (repeatLoopTimer) {
+      stopRepeatLoop();
+      return;
+    }
+    if (!correctionWord) return;
+    speakText(correctionWord, 0.75);
+    repeatLoopTimer = window.setInterval(() => {
+      if (correctionMode && correctionWord) speakText(correctionWord, 0.75);
+    }, 2200);
+    $("autoRepeatBtn").textContent = "⏹ Stop Repeat";
+  });
+
+  $("closeCorrectionBtn").addEventListener("click", closeCorrectionPractice);
+
+  $("markWordClearBtn").addEventListener("click", () => {
+    if (!correctionWord) return;
+    stopRepeatLoop();
+    markCurrentWordClear(true);
+  });
 
   $("recordBtn").addEventListener("click", () => startRecording("coach"));
   $("shadowRecordBtn").addEventListener("click", () => startRecording("shadow"));

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=word-loop-1" />
 </head>
 <body>
   <div class="app-shell">
@@ -142,6 +142,22 @@
 
               <div id="wordDiffBox" class="word-diff-box"></div>
               <p id="transcriptLine" class="transcript-line"></p>
+
+              <div id="missedWordsPanel" class="missed-words-panel hidden">
+                <div class="missed-words-header">
+                  <div>
+                    <span class="missed-words-label">Word correction</span>
+                    <strong id="correctionWord" class="correction-word"></strong>
+                  </div>
+                  <button id="closeCorrectionBtn" class="ghost-btn" aria-label="Close word correction">✕</button>
+                </div>
+                <p id="correctionStatus" class="correction-status">Listen, then tap the mic and repeat this word.</p>
+                <div class="correction-actions">
+                  <button id="listenCorrectionBtn" class="action-btn secondary">🔊 Listen</button>
+                  <button id="autoRepeatBtn" class="action-btn secondary">🔁 Repeat Loop</button>
+                  <button id="markWordClearBtn" class="action-btn primary">✓ I cleared it</button>
+                </div>
+              </div>
 
               <!-- AI Pronunciation Feedback (BoldVoice-style) -->
               <div id="aiFeedbackBox" class="ai-feedback-box hidden"></div>
@@ -342,11 +358,25 @@
       <p class="tip-body">
         Enable real-time AI audio coaching (like BoldVoice) that listens to your actual voice recording, detects Indian→American accent patterns (Flap T, V/W, R, TH, vowel glides), and tells you exactly how to fix each word.
       </p>
-      <label class="modal-label" for="geminiKeyInput">Gemini API Key (saved only on your device)</label>
-      <input id="geminiKeyInput" type="password" class="modal-input" placeholder="AIza..." autocomplete="off" />
-      <p class="muted-label" style="margin: 6px 0 12px;">
-        Get a free key from Google AI Studio (aistudio.google.com).
-      </p>
+      <label class="modal-label" for="aiProviderSelect">AI Provider</label>
+      <select id="aiProviderSelect" class="modal-input">
+        <option value="gemini">Google Gemini</option>
+        <option value="openai">OpenAI-compatible API</option>
+        <option value="github">GitHub Models</option>
+        <option value="ollama">Ollama (local model)</option>
+      </select>
+
+      <label class="modal-label" id="aiEndpointLabel" for="aiEndpointInput">API Endpoint</label>
+      <input id="aiEndpointInput" class="modal-input" placeholder="https://..." autocomplete="url" />
+
+      <label class="modal-label" id="aiModelLabel" for="aiModelInput">Model</label>
+      <input id="aiModelInput" class="modal-input" placeholder="gemini-2.5-flash" autocomplete="off" />
+
+      <label class="modal-label" id="aiKeyLabel" for="aiKeyInput">API Key</label>
+      <input id="aiKeyInput" type="password" class="modal-input" placeholder="Paste your API key" autocomplete="off" />
+
+      <p id="aiProviderHelp" class="provider-help"></p>
+      <div id="aiKeyLinks" class="key-links"></div>
       <div class="modal-actions">
         <button id="clearAiKeyBtn" class="action-btn secondary">Remove Key</button>
         <button id="saveAiKeyBtn" class="action-btn primary">Save &amp; Enable</button>
@@ -355,6 +385,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=4fa9cf1"></script>
+  <script src="app.js?v=word-loop-1"></script>
 </body>
 </html>
