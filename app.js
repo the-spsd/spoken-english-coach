@@ -1,6 +1,7 @@
 (() => {
   const STORAGE_KEY = "voicecraft_state_v1";
   const AI_CONFIG_STORAGE = "voicecraft_ai_config";
+  const THEME_STORAGE = "voicecraft_theme";
   const DAILY_GOAL = 5;
   const DATA = window.VOICECRAFT_DATA;
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -72,9 +73,29 @@
   let correctionWord = "";
   let missedWords = [];
   let repeatLoopTimer = null;
+  let passageRepeatTimer = null;
 
   // --- DOM Helpers ---
   const $ = (id) => document.getElementById(id);
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const isDark = theme === "dark";
+    $("themeIcon").innerHTML = isDark
+      ? '<use href="#icon-moon"/>'
+      : '<use href="#icon-sun"/>';
+    $("themeToggleBtn").setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  }
+
+  const savedTheme = localStorage.getItem(THEME_STORAGE);
+  const initialTheme = savedTheme || (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  applyTheme(initialTheme);
+
+  $("themeToggleBtn").addEventListener("click", () => {
+    const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_STORAGE, nextTheme);
+    applyTheme(nextTheme);
+  });
 
   // --- AI Provider Management ---
   const AI_DEFAULTS = {
@@ -123,7 +144,7 @@
 
   function updateAiStatusUI() {
     const enabled = isAIConfigured();
-    $("aiStatusLabel").textContent = enabled ? "✨ AI On" : "✨ AI Setup";
+    $("aiStatusLabel").textContent = enabled ? "AI Ready" : "AI Setup";
     $("aiSettingsBtn").classList.toggle("active", enabled);
   }
 
@@ -811,7 +832,7 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
 
       box.innerHTML = `
         <div class="ai-header">
-          <span>✨ AI Pronunciation Coach</span>
+          <span><svg class="icon"><use href="#icon-spark"/></svg> AI Pronunciation Coach</span>
           <span>${escapeHtml(config.provider === "gemini" ? "Gemini Audio" : config.provider === "ollama" ? "Ollama Local" : "External AI")}</span>
         </div>
         ${ai.strength ? `<p class="ai-strength">✓ ${escapeHtml(ai.strength)}</p>` : ""}
@@ -1001,6 +1022,11 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
       btn.addEventListener("click", () => {
         activePassageIndex = idx;
         $("shadowResult").classList.add("hidden");
+        if (passageRepeatTimer) {
+          window.clearTimeout(passageRepeatTimer);
+          passageRepeatTimer = null;
+          $("repeatPassageBtn").innerHTML = '<svg class="icon"><use href="#icon-repeat"/></svg> Repeat 3 times';
+        }
         renderShadowing();
       });
       sel.appendChild(btn);
@@ -1017,8 +1043,32 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
     speakText(DATA.shadowingPassages[activePassageIndex].text, 0.95);
   });
 
-  $("stopSpeechBtn").addEventListener("click", () => {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  $("listenPassageSlowBtn").addEventListener("click", () => {
+    speakText(DATA.shadowingPassages[activePassageIndex].text, 0.68);
+  });
+
+  $("repeatPassageBtn").addEventListener("click", () => {
+    if (passageRepeatTimer) {
+      window.clearTimeout(passageRepeatTimer);
+      passageRepeatTimer = null;
+      $("repeatPassageBtn").innerHTML = '<svg class="icon"><use href="#icon-repeat"/></svg> Repeat 3 times';
+      return;
+    }
+
+    const text = DATA.shadowingPassages[activePassageIndex].text;
+    let remaining = 3;
+    const playRound = () => {
+      if (remaining <= 0) {
+        passageRepeatTimer = null;
+        $("repeatPassageBtn").innerHTML = '<svg class="icon"><use href="#icon-repeat"/></svg> Repeat 3 times';
+        return;
+      }
+      remaining--;
+      $("repeatPassageBtn").innerHTML = `<svg class="icon"><use href="#icon-repeat"/></svg> Round ${3 - remaining} of 3`;
+      speakText(text, 0.72);
+      passageRepeatTimer = window.setTimeout(playRound, 9000);
+    };
+    playRound();
   });
 
   function renderFreePrompt() {

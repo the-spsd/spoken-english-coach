@@ -14,6 +14,17 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+:root[data-theme="light"] {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #edf2f8;
+  --border: rgba(15, 23, 42, 0.1);
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #4f46e5;
+  --primary-glow: rgba(79, 70, 229, 0.2);
+}
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -93,6 +104,23 @@ html, body {
   cursor: pointer;
 }
 
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.streak-icon {
+  color: #f59e0b;
+}
+
 /* Main Content */
 .main-content {
   flex: 1;
@@ -125,6 +153,33 @@ html, body {
   border-radius: var(--radius);
   padding: 18px;
   margin-bottom: 20px;
+}
+
+:root[data-theme="light"] body {
+  background: #e7edf5;
+}
+
+:root[data-theme="light"] .app-shell {
+  background: var(--bg);
+  box-shadow: 0 0 60px rgba(15, 23, 42, 0.12);
+}
+
+:root[data-theme="light"] .top-bar,
+:root[data-theme="light"] .bottom-nav,
+:root[data-theme="light"] .mobile-mic-dock {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+:root[data-theme="light"] .hero-card {
+  background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
+  border-color: rgba(79, 70, 229, 0.18);
+}
+
+:root[data-theme="light"] .target-phrase,
+:root[data-theme="light"] .correction-word,
+:root[data-theme="light"] .shift-text,
+:root[data-theme="light"] .tip-body {
+  color: var(--text);
 }
 
 .hero-top {
@@ -801,6 +856,12 @@ html, body {
 .action-btn.full-width {
   width: 100%;
   margin-top: 8px;
+}
+
+.action-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 .ghost-btn {
