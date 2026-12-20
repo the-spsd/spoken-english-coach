@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=smart-theme-1" />
+  <link rel="stylesheet" href="styles.css?v=missed-phrase-1" />
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -175,6 +175,16 @@
                   <button id="listenCorrectionBtn" class="action-btn secondary">🔊 Listen</button>
                   <button id="autoRepeatBtn" class="action-btn secondary">🔁 Repeat Loop</button>
                   <button id="markWordClearBtn" class="action-btn primary">✓ I cleared it</button>
+                </div>
+                <div class="phrase-builder">
+                  <label for="missedWordPhraseInput">Practice a phrase with this word</label>
+                  <div class="phrase-builder-row">
+                    <input id="missedWordPhraseInput" type="text" placeholder="Write a phrase..." />
+                    <button id="saveMissedWordPhraseBtn" class="action-btn primary">+ Add</button>
+                  </div>
+                  <button id="practiceMissedWordPhraseBtn" class="action-btn secondary full-width hidden">
+                    Practice this new phrase
+                  </button>
                 </div>
               </div>
 
@@ -433,6 +443,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=smart-theme-1"></script>
+  <script src="app.js?v=missed-phrase-1"></script>
 </body>
 </html>

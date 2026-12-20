@@ -881,6 +881,12 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
     correctionWord = word;
     $("missedWordsPanel").classList.remove("hidden");
     $("correctionWord").textContent = word;
+    $("missedWordPhraseInput").value =
+      activeLessons[activeLessonIndex] &&
+      activeLessons[activeLessonIndex].phrase.includes(word)
+        ? activeLessons[activeLessonIndex].phrase
+        : word;
+    $("practiceMissedWordPhraseBtn").classList.add("hidden");
     $("markWordClearBtn").textContent = "✓ I cleared it";
     $("correctionStatus").textContent =
       `Listen, then tap the mic and repeat "${word}" until it is clear.`;
@@ -991,6 +997,46 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
     if (!correctionWord) return;
     stopRepeatLoop();
     markCurrentWordClear(true);
+  });
+
+  $("missedWordPhraseInput").addEventListener("input", () => {
+    $("practiceMissedWordPhraseBtn").classList.add("hidden");
+  });
+
+  $("saveMissedWordPhraseBtn").addEventListener("click", () => {
+    const phrase = $("missedWordPhraseInput").value.trim();
+    if (!phrase) {
+      $("correctionStatus").textContent = "Enter or change the phrase before adding it.";
+      $("correctionStatus").className = "correction-status retry";
+      return;
+    }
+
+    const existing = state.customLessons.find((item) =>
+      normalizeWords(item.phrase).join(" ") === normalizeWords(phrase).join(" ")
+    );
+    if (!existing) {
+      state.customLessons.unshift({
+        id: "custom-" + Date.now(),
+        phrase,
+        tip: `Focus on the word "${correctionWord}". Listen, pause, and repeat it clearly.`
+      });
+      saveState();
+      renderCustomList();
+    }
+
+    $("correctionStatus").textContent = `"${phrase}" is saved to My Practice List.`;
+    $("correctionStatus").className = "correction-status clear";
+    $("practiceMissedWordPhraseBtn").classList.remove("hidden");
+  });
+
+  $("practiceMissedWordPhraseBtn").addEventListener("click", () => {
+    const phrase = $("missedWordPhraseInput").value.trim();
+    if (!phrase) return;
+    openCustomInCoach({
+      id: "custom-" + Date.now(),
+      phrase,
+      tip: `Focus on "${correctionWord}" and repeat the phrase until it feels natural.`
+    });
   });
 
   $("recordBtn").addEventListener("click", () => startRecording("coach"));
@@ -1115,10 +1161,20 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
         </div>
         <div class="custom-item-actions">
           <button class="chip-btn practice-custom">Practice</button>
+          <button class="ghost-btn edit-custom" title="Edit phrase">Edit</button>
           <button class="ghost-btn delete-custom" title="Delete">✕</button>
         </div>
       `;
       row.querySelector(".practice-custom").addEventListener("click", () => openCustomInCoach(item));
+      row.querySelector(".edit-custom").addEventListener("click", () => {
+        const nextPhrase = window.prompt("Change this practice phrase:", item.phrase);
+        if (nextPhrase === null) return;
+        const phrase = nextPhrase.trim();
+        if (!phrase) return;
+        item.phrase = phrase;
+        saveState();
+        renderCustomList();
+      });
       row.querySelector(".delete-custom").addEventListener("click", () => {
         state.customLessons = state.customLessons.filter((c) => c.id !== item.id);
         saveState();
