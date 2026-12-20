@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=back-navigation-1" />
+  <link rel="stylesheet" href="styles.css?v=ai-validation-1" />
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -452,14 +452,16 @@
 
       <p id="aiProviderHelp" class="provider-help"></p>
       <div id="aiKeyLinks" class="key-links"></div>
+      <div id="aiSetupStatus" class="ai-setup-status" role="status" aria-live="polite"></div>
       <div class="modal-actions">
         <button id="clearAiKeyBtn" class="action-btn secondary">Remove Key</button>
+        <button id="testAiBtn" class="action-btn secondary">Test Connection</button>
         <button id="saveAiKeyBtn" class="action-btn primary">Save &amp; Enable</button>
       </div>
     </div>
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=back-navigation-1"></script>
+  <script src="app.js?v=ai-validation-1"></script>
 </body>
 </html>

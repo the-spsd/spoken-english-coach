@@ -178,8 +178,8 @@
   const AI_DEFAULTS = {
     gemini: {
       endpoint: "https://generativelanguage.googleapis.com",
-      model: "gemini-2.5-pro",
-      help: "Multimodal Gemini Pro is recommended for stronger accent and pronunciation analysis.",
+      model: "gemini-2.5-flash",
+      help: "Gemini supports audio analysis. A valid Gemini API key is required.",
       links: [["Get Gemini API key", "https://aistudio.google.com/app/apikey"]]
     },
     openai: {
@@ -272,9 +272,20 @@
       model: $("aiModelInput").value.trim(),
       key: $("aiKeyInput").value.trim()
     };
+    if (!config.endpoint || !config.model) {
+      $("aiSetupStatus").textContent = "Enter an API endpoint and model name.";
+      $("aiSetupStatus").className = "ai-setup-status error";
+      return;
+    }
+    if (config.provider !== "ollama" && !config.key) {
+      $("aiSetupStatus").textContent = "Paste an API key, or choose Ollama for local use.";
+      $("aiSetupStatus").className = "ai-setup-status error";
+      return;
+    }
     localStorage.setItem(AI_CONFIG_STORAGE, JSON.stringify(config));
+    $("aiSetupStatus").textContent = "AI configuration saved. Test the connection before recording.";
+    $("aiSetupStatus").className = "ai-setup-status success";
     updateAiStatusUI();
-    $("aiModal").classList.add("hidden");
   });
 
   $("clearAiKeyBtn").addEventListener("click", () => {
@@ -282,7 +293,68 @@
     $("aiProviderSelect").value = "gemini";
     updateAIProviderFields();
     updateAiStatusUI();
+    $("aiSetupStatus").textContent = "";
     $("aiModal").classList.add("hidden");
+  });
+
+  $("testAiBtn").addEventListener("click", async () => {
+    const status = $("aiSetupStatus");
+    const provider = $("aiProviderSelect").value;
+    const endpoint = $("aiEndpointInput").value.trim().replace(/\/+$/, "");
+    const model = $("aiModelInput").value.trim();
+    const key = $("aiKeyInput").value.trim();
+
+    if (!endpoint || !model) {
+      status.textContent = "Enter an API endpoint and model name.";
+      status.className = "ai-setup-status error";
+      return;
+    }
+    if (provider !== "ollama" && !key) {
+      status.textContent = "Paste an API key before testing.";
+      status.className = "ai-setup-status error";
+      return;
+    }
+
+    status.textContent = "Testing connection...";
+    status.className = "ai-setup-status";
+    $("testAiBtn").disabled = true;
+
+    try {
+      let resp;
+      if (provider === "gemini") {
+        resp = await fetch(`${endpoint}/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: "Reply with: connected" }] }] })
+        });
+      } else if (provider === "ollama") {
+        resp = await fetch(`${endpoint}/api/tags`);
+      } else {
+        resp = await fetch(`${endpoint}/chat/completions`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: "user", content: "Reply with: connected" }],
+            max_tokens: 8
+          })
+        });
+      }
+
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      status.textContent = provider === "ollama"
+        ? "Connected to Ollama. If this phone cannot reach localhost, use an accessible Ollama host."
+        : "Connection successful.";
+      status.className = "ai-setup-status success";
+    } catch (err) {
+      status.textContent = `Connection failed: ${err.message}. Check CORS, endpoint, network, key, and model.`;
+      status.className = "ai-setup-status error";
+    } finally {
+      $("testAiBtn").disabled = false;
+    }
   });
 
   // --- Navigation ---

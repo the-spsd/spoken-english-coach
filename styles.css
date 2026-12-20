@@ -1504,7 +1504,29 @@ html, body {
 
 .modal-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+
+.ai-setup-status {
+  min-height: 18px;
+  margin: 2px 0 10px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.ai-setup-status.success {
+  color: #86efac;
+}
+
+.ai-setup-status.error {
+  color: #fca5a5;
+}
+
+@media (max-width: 480px) {
+  .modal-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
