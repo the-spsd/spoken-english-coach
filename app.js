@@ -129,6 +129,11 @@
 
   function updateAIProviderFields() {
     const provider = $("aiProviderSelect").value;
+    document.querySelectorAll(".ai-provider-card").forEach((card) => {
+      const active = card.dataset.provider === provider;
+      card.classList.toggle("active", active);
+      card.setAttribute("aria-checked", active ? "true" : "false");
+    });
     const defaults = AI_DEFAULTS[provider];
     const saved = getAIConfig();
     const endpoint = saved.provider === provider && saved.endpoint ? saved.endpoint : defaults.endpoint;
@@ -154,6 +159,12 @@
   });
 
   $("aiProviderSelect").addEventListener("change", updateAIProviderFields);
+  document.querySelectorAll(".ai-provider-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      $("aiProviderSelect").value = card.dataset.provider;
+      updateAIProviderFields();
+    });
+  });
   $("closeAiModalBtn").addEventListener("click", () => $("aiModal").classList.add("hidden"));
 
   $("saveAiKeyBtn").addEventListener("click", () => {
@@ -564,17 +575,23 @@
   function setMicUI(mode, recording) {
     if (mode === "coach") {
       $("recordBtn").classList.toggle("recording", recording);
-      $("micIcon").textContent = recording ? "⏹" : "🎙️";
+      $("micIcon").innerHTML = recording
+        ? '<rect x="7" y="7" width="10" height="10" rx="2"/>'
+        : '<use href="#icon-mic"/>';
       $("recordingStatus").textContent = recording
         ? (correctionMode ? `Repeat: "${correctionWord}"` : "Listening… tap again to finish")
         : "Processing…";
     } else if (mode === "shadow") {
       $("shadowRecordBtn").classList.toggle("recording", recording);
-      $("shadowMicIcon").textContent = recording ? "⏹" : "🎙️";
+      $("shadowMicIcon").innerHTML = recording
+        ? '<rect x="7" y="7" width="10" height="10" rx="2"/>'
+        : '<use href="#icon-mic"/>';
       $("shadowStatus").textContent = recording ? "Recording… tap to stop" : "Analyzing…";
     } else if (mode === "free") {
       $("freeRecordBtn").classList.toggle("recording", recording);
-      $("freeMicIcon").textContent = recording ? "⏹" : "🎙️";
+      $("freeMicIcon").innerHTML = recording
+        ? '<rect x="7" y="7" width="10" height="10" rx="2"/>'
+        : '<use href="#icon-mic"/>';
       $("freeStatus").textContent = recording ? "Speak freely… tap to stop" : "Analyzing…";
     }
   }

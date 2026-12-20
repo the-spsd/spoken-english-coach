@@ -11,9 +11,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=mobile-dock-1" />
+  <link rel="stylesheet" href="styles.css?v=smart-ui-1" />
 </head>
 <body>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 2l1.7 5.3L19 9l-5.3 1.7L12 16l-1.7-5.3L5 9l5.3-1.7L12 2Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+    <symbol id="icon-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></symbol>
+    <symbol id="icon-listen" viewBox="0 0 24 24"><path d="M11 5L6 9H3v6h3l5 4V5Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="icon-slow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l-3 2M8 3h8"/></symbol>
+    <symbol id="icon-practice" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="icon-fluency" viewBox="0 0 24 24"><path d="M3 12c3-5 6 5 9 0s6 5 9 0M3 17c3-5 6 5 9 0s6 5 9 0"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  </svg>
   <div class="app-shell">
     <!-- Top Header -->
     <header class="top-bar">
@@ -23,7 +34,8 @@
       </div>
       <div class="header-pills">
         <button id="aiSettingsBtn" class="pill-btn ai-pill" title="Configure AI Voice Coach">
-          <span id="aiStatusLabel">✨ AI Setup</span>
+          <svg class="icon icon-spark"><use href="#icon-spark"/></svg>
+          <span id="aiStatusLabel">AI Setup</span>
         </button>
         <button id="micModeBtn" class="pill-btn" title="Switch mic listening mode">
           <span id="micModeLabel">🇮🇳→🇺🇸 Guide</span>
@@ -88,10 +100,10 @@
             <!-- Listen Controls -->
             <div class="listen-row">
               <button id="listenNormalBtn" class="action-btn secondary">
-                <span>🔊</span> Listen
+                <svg class="icon"><use href="#icon-listen"/></svg> Listen
               </button>
               <button id="listenSlowBtn" class="action-btn secondary">
-                <span>🐢</span> 0.75x Slow
+                <svg class="icon"><use href="#icon-slow"/></svg> 0.75x Slow
               </button>
             </div>
 
@@ -124,7 +136,7 @@
 
               <div class="mic-controls">
                 <button id="recordBtn" class="mic-btn" aria-label="Start or stop recording">
-                  <span class="mic-icon" id="micIcon">🎙️</span>
+                  <svg class="icon mic-icon" id="micIcon"><use href="#icon-mic"/></svg>
                 </button>
               </div>
             </div>
@@ -213,7 +225,7 @@
           <div class="studio-card">
             <div class="mic-controls">
               <button id="shadowRecordBtn" class="mic-btn">
-                <span class="mic-icon" id="shadowMicIcon">🎙️</span>
+                <svg class="icon mic-icon" id="shadowMicIcon"><use href="#icon-mic"/></svg>
               </button>
             </div>
             <p id="shadowStatus" class="rec-status">Record yourself reading the passage</p>
@@ -248,7 +260,7 @@
           <div class="studio-card">
             <div class="mic-controls">
               <button id="freeRecordBtn" class="mic-btn">
-                <span class="mic-icon" id="freeMicIcon">🎙️</span>
+                <svg class="icon mic-icon" id="freeMicIcon"><use href="#icon-mic"/></svg>
               </button>
             </div>
             <p id="freeStatus" class="rec-status">Tap to start speaking</p>
@@ -332,19 +344,19 @@
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
       <button class="nav-item active" data-tab="practice">
-        <span class="nav-icon">🎯</span>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-practice"/></svg>
         <span class="nav-label">Practice</span>
       </button>
       <button class="nav-item" data-tab="fluency">
-        <span class="nav-icon">🌊</span>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-fluency"/></svg>
         <span class="nav-label">Fluency</span>
       </button>
       <button class="nav-item" data-tab="custom">
-        <span class="nav-icon">📝</span>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-list"/></svg>
         <span class="nav-label">My List</span>
       </button>
       <button class="nav-item" data-tab="progress">
-        <span class="nav-icon">📈</span>
+        <svg class="nav-icon" aria-hidden="true"><use href="#icon-chart"/></svg>
         <span class="nav-label">Progress</span>
       </button>
     </nav>
@@ -354,14 +366,36 @@
   <div id="aiModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>✨ AI Pronunciation Coach</h3>
-        <button id="closeAiModalBtn" class="ghost-btn">✕</button>
+        <div class="modal-title-wrap">
+          <span class="modal-ai-icon"><svg class="icon"><use href="#icon-spark"/></svg></span>
+          <div>
+            <span class="modal-kicker">Pronunciation intelligence</span>
+            <h3>AI Coach</h3>
+          </div>
+        </div>
+        <button id="closeAiModalBtn" class="modal-close" aria-label="Close AI setup">
+          <svg class="icon"><use href="#icon-close"/></svg>
+        </button>
       </div>
       <p class="tip-body">
         Enable real-time AI audio coaching (like BoldVoice) that listens to your actual voice recording, detects Indian→American accent patterns (Flap T, V/W, R, TH, vowel glides), and tells you exactly how to fix each word.
       </p>
-      <label class="modal-label" for="aiProviderSelect">AI Provider</label>
-      <select id="aiProviderSelect" class="modal-input">
+      <label class="modal-label" for="aiProviderSelect">Choose AI Provider</label>
+      <div class="ai-provider-grid" role="radiogroup" aria-label="AI provider">
+        <button type="button" class="ai-provider-card active" data-provider="gemini" role="radio" aria-checked="true">
+          <span class="provider-logo gemini">G</span><span><strong>Gemini</strong><small>Google cloud</small></span>
+        </button>
+        <button type="button" class="ai-provider-card" data-provider="openai" role="radio" aria-checked="false">
+          <span class="provider-logo openai">O</span><span><strong>OpenAI</strong><small>Compatible API</small></span>
+        </button>
+        <button type="button" class="ai-provider-card" data-provider="github" role="radio" aria-checked="false">
+          <span class="provider-logo github">GH</span><span><strong>GitHub</strong><small>GitHub Models</small></span>
+        </button>
+        <button type="button" class="ai-provider-card" data-provider="ollama" role="radio" aria-checked="false">
+          <span class="provider-logo ollama">L</span><span><strong>Ollama</strong><small>Runs locally</small></span>
+        </button>
+      </div>
+      <select id="aiProviderSelect" class="modal-input ai-provider-select" aria-label="AI provider">
         <option value="gemini">Google Gemini</option>
         <option value="openai">OpenAI-compatible API</option>
         <option value="github">GitHub Models</option>
@@ -387,6 +421,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=mobile-dock-1"></script>
+  <script src="app.js?v=smart-ui-1"></script>
 </body>
 </html>

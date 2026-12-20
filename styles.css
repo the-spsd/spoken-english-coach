@@ -250,6 +250,22 @@ html, body {
     padding-bottom: 178px;
   }
 
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal-card {
+    max-height: calc(100dvh - 24px);
+    max-width: 480px;
+    overflow-y: auto;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(16px + var(--safe-bottom));
+  }
+
   #coachView .coach-card {
     padding: 12px;
     margin-bottom: 8px;
@@ -1041,6 +1057,27 @@ html, body {
   font-weight: 600;
 }
 
+.icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* AI Pill, Feedback & Modal */
 .ai-pill.active {
   background: rgba(99, 102, 241, 0.22);
@@ -1129,6 +1166,7 @@ html, body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
 }
 
 .modal-header {
@@ -1140,7 +1178,49 @@ html, body {
 
 .modal-header h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.12rem;
+}
+
+.modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-kicker {
+  display: block;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.modal-ai-icon,
+.modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-ai-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #c7d2fe;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(168, 85, 247, 0.18));
+  border: 1px solid rgba(129, 140, 248, 0.32);
+}
+
+.modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
 }
 
 .modal-label {
@@ -1160,6 +1240,73 @@ html, body {
   color: var(--text);
   font-size: 0.9rem;
 }
+
+.ai-provider-select {
+  display: none;
+}
+
+.ai-provider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ai-provider-card {
+  min-width: 0;
+  min-height: 64px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ai-provider-card.active {
+  border-color: rgba(129, 140, 248, 0.72);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(168, 85, 247, 0.08));
+  box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.12);
+}
+
+.ai-provider-card strong,
+.ai-provider-card small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-provider-card strong {
+  font-size: 0.82rem;
+}
+
+.ai-provider-card small {
+  color: var(--muted);
+  margin-top: 2px;
+  font-size: 0.68rem;
+}
+
+.provider-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.provider-logo.gemini { background: linear-gradient(135deg, #4285f4, #a855f7); }
+.provider-logo.openai { background: linear-gradient(135deg, #10a37f, #2dd4bf); }
+.provider-logo.github { background: linear-gradient(135deg, #334155, #111827); }
+.provider-logo.ollama { background: linear-gradient(135deg, #d97706, #ef4444); }
 
 .provider-help {
   color: var(--muted);
