@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=ai-validation-1" />
+  <link rel="stylesheet" href="styles.css?v=result-card-1" />
 </head>
 <body>
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -173,7 +173,10 @@
                   <div id="scoreVerdict" class="score-verdict">Good effort!</div>
                   <div id="scoreSub" class="score-sub">Word match &amp; clarity</div>
                 </div>
-                <button id="playUserAudioBtn" class="mini-play-btn hidden">▶ My Voice</button>
+                <button id="playUserAudioBtn" class="mini-play-btn hidden">
+                  <svg class="icon"><use href="#icon-listen"/></svg>
+                  <span>My Voice</span>
+                </button>
               </div>
 
               <div id="wordDiffBox" class="word-diff-box"></div>
@@ -462,6 +465,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script src="app.js?v=ai-validation-1"></script>
+  <script src="app.js?v=result-card-1"></script>
 </body>
 </html>

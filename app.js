@@ -1030,7 +1030,9 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
       const corrHtml = (ai.corrections || []).map((c) => `
         <div class="ai-corr-item">
           <div class="ai-corr-top">
-            <strong>"${escapeHtml(c.word || "")}"</strong>
+            <button class="ai-word-practice" type="button" data-ai-word="${escapeHtml(c.word || "")}">
+              "${escapeHtml(c.word || "")}"
+            </button>
             <span class="ai-sound-tag">${escapeHtml(c.sound || "Accent")}</span>
           </div>
           <div>${escapeHtml(c.issue || "")} → <strong>${escapeHtml(c.fix || "")}</strong></div>
@@ -1046,6 +1048,9 @@ Keep corrections to the top 1-3 most impactful items. If pronunciation was near-
         <div class="ai-correction-list">${corrHtml}</div>
         ${ai.nextTip ? `<p class="ai-next-tip"><strong>Next try:</strong> ${escapeHtml(ai.nextTip)}</p>` : ""}
       `;
+      box.querySelectorAll("[data-ai-word]").forEach((button) => {
+        button.addEventListener("click", () => openCorrectionPractice(button.dataset.aiWord));
+      });
     } catch (err) {
       box.innerHTML = `
         <div class="ai-header"><span>✨ AI Coach</span></div>

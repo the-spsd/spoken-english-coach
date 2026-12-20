@@ -255,6 +255,11 @@ html, body {
   border-color: rgba(79, 70, 229, 0.18);
 }
 
+:root[data-theme="light"] .result-panel {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), #ffffff);
+  border-color: rgba(79, 70, 229, 0.16);
+}
+
 :root[data-theme="light"] .target-phrase,
 :root[data-theme="light"] .correction-word,
 :root[data-theme="light"] .shift-text,
@@ -717,8 +722,10 @@ html, body {
 /* Result Panel */
 .result-panel {
   margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
+  padding: 16px;
+  border: 1px solid rgba(129, 140, 248, 0.14);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(11, 16, 32, 0.78));
 }
 
 .score-row {
@@ -740,6 +747,12 @@ html, body {
   background: rgba(16, 185, 129, 0.18);
   color: #6ee7b7;
   flex-shrink: 0;
+}
+
+.score-badge.warn {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.24);
 }
 
 .score-badge.warn {
@@ -775,6 +788,10 @@ html, body {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .word-diff-box {
@@ -817,6 +834,23 @@ html, body {
   transform: translateY(-1px);
   filter: brightness(1.08);
   outline: none;
+}
+
+.word-token.actionable::after {
+  content: " • practice";
+  font-size: 0.68em;
+  opacity: 0.78;
+}
+
+.ai-word-practice {
+  border: none;
+  border-bottom: 1px dotted #fca5a5;
+  background: transparent;
+  color: #fca5a5;
+  padding: 0 2px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }
 
 .missed-words-panel {
