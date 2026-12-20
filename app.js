@@ -313,6 +313,9 @@
     });
   });
   $("closeAiModalBtn").addEventListener("click", () => $("aiModal").classList.add("hidden"));
+  $("aiModal").addEventListener("click", (event) => {
+    if (event.target === $("aiModal")) $("aiModal").classList.add("hidden");
+  });
 
   $("saveAiKeyBtn").addEventListener("click", () => {
     const config = {
@@ -335,6 +338,9 @@
     $("aiSetupStatus").textContent = "AI configuration saved. Test the connection before recording.";
     $("aiSetupStatus").className = "ai-setup-status success";
     updateAiStatusUI();
+    window.setTimeout(() => {
+      $("aiModal").classList.add("hidden");
+    }, 350);
   });
 
   $("clearAiKeyBtn").addEventListener("click", () => {
